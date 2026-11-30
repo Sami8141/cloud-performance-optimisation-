@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Performance Optimization - Technical Report</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #0284c7;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+      margin: 0;
+      padding: 16px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { color: var(--primary); font-size: 1.6rem; margin: 0 0 8px 0; }
+    .meta { font-size: 0.9rem; color: #64748b; margin-bottom: 4px; }
+    h2 { color: var(--secondary); font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 28px; }
+    h3 { font-size: 1.05rem; color: var(--primary); margin-top: 18px; }
+    p, li { font-size: 0.95rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; color: var(--primary); }
+    .diagram-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 16px 0;
+      font-family: monospace;
+      font-size: 0.82rem;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--secondary);
+      padding: 10px 14px;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cloud Performance Optimization: Load Balancing, Auto-Scaling & Edge Computing</h1>
+      <div class="meta"><strong>Course:</strong> Cloud Computing | Active Learning Activity</div>
+      <div class="meta"><strong>Focus:</strong> Performance Optimization, Workload Analysis, Cost Efficiency</div>
+    </header>
+
+    <h2>1. Executive Summary & Objective</h2>
+    <p>Modern cloud environments must dynamically adapt to unpredictable demand while maintaining strict service-level agreements (SLAs) and minimizing operational expenditure (OpEx). This technical report evaluates key performance optimization techniques—specifically multi-tier load balancing, dynamic horizontal auto-scaling, comprehensive metric telemetry, and modern edge/fog computing architectures—to design a highly resilient, cost-efficient infrastructure.</p>
+
+    <h2>2. System Architecture & Workload Analysis</h2>
+    <p>Cloud systems face distinct workload profiles: steady-state baselines, diurnal fluctuations, and sudden traffic spikes. Without automated elastic mechanisms, systems either suffer from high latency/outages (under-provisioning) or excessive idle billing (over-provisioning).</p>
+
+    <div class="diagram-box">
+[Clients / Mobile Traffic]
+           │
+           ▼
+[DNS / Edge CDN Layer (Cloudflare / CloudFront)]
+           │
+           ▼
+[Application Load Balancer (Layer 7 Routing & SSL)]
+     ┌─────┴───────────────┐
+     ▼                     ▼
+[App Node (Zone A)]   [App Node (Zone B)]  <── Auto-Scaling Group (Target: 65% CPU)
+     └─────┬───────────────┘
+           ▼
+[Primary Managed DB] ─── (Async Replication) ───► [Read Replica]
+    </div>
+
+    <h2>3. Optimization Techniques</h2>
+
+    <h3>3.1 Load Balancing Strategies</h3>
+    <ul>
+      <li><strong>Layer 4 (Transport) vs. Layer 7 (Application):</strong> Layer 4 offers ultra-low-latency packet switching, whereas Layer 7 enables path-based routing, header rewrites, and microservice segregation.</li>
+      <li><strong>Algorithm Evaluation:</strong> Round Robin handles uniform tasks, while <em>Least Connections</em> and <em>Weighted Response Time</em> prevent server saturation during asymmetric request processing.</li>
+    </ul>
+
+    <h3>3.2 Dynamic Auto-Scaling Mechanisms</h3>
+    <ul>
+      <li><strong>Reactive Scaling:</strong> Triggered when metrics cross thresholds (e.g., CPU &gt; 70% for 3 minutes). Requires cooldown stabilization to prevent "thrashing."</li>
+      <li><strong>Predictive / Scheduled Scaling:</strong> Employs historical trend modeling to pre-scale infrastructure ahead of predictable business peak hours.</li>
+      <li><strong>Horizontal Pod Autoscaling (HPA):</strong> Adjusts application replica counts dynamically based on memory, CPU, or custom request-per-second (RPS) metrics.</li>
+    </ul>
+
+    <h3>3.3 Cloud Monitoring & Observability Metrics</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Key Metrics</th>
+          <th>Target Threshold</th>
+          <th>Action Triggered</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Compute</td>
+          <td>CPU Utilization, RAM Saturation</td>
+          <td>&lt; 65-70% sustained</td>
+          <td>Scale out (+1 instance) if &gt; 70%</td>
+        </tr>
+        <tr>
+          <td>Network / Routing</td>
+          <td>Target Response Time, HTTP 5xx Rate</td>
+          <td>&lt; 200ms latency, &lt; 0.1% 5xx</td>
+          <td>Reroute traffic, deregister unhealthy targets</td>
+        </tr>
+        <tr>
+          <td>Throughput</td>
+          <td>Request Count Per Target (RPS)</td>
+          <td>Target: 300 RPS/node</td>
+          <td>Preemptive instance scale-out</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Simulated Scenario Evaluation</h2>
+    <div class="callout">
+      <strong>Case Scenario:</strong> Flash-sale burst traffic jumping from 500 requests/sec baseline to 8,500 requests/sec over an 8-minute window.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Configuration</th>
+          <th>p95 Latency</th>
+          <th>Error Rate (5xx)</th>
+          <th>Cost Assessment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Static Provisioning (Over-sized)</td>
+          <td>165 ms</td>
+          <td>0.00%</td>
+          <td>High waste (92% idle during baseline)</td>
+        </tr>
+        <tr>
+          <td>Reactive Auto-Scaling Only</td>
+          <td>1,240 ms (initial)</td>
+          <td>3.8% (during warm-up)</td>
+          <td>Moderate (delayed response caused lag)</td>
+        </tr>
+        <tr>
+          <td>Optimized (ALB + HPA + CDN Caching)</td>
+          <td>190 ms</td>
+          <td>0.02%</td>
+          <td>Optimal (85% static assets offloaded to Edge)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Integration of Edge and Fog Computing</h2>
+    <p>Centralized cloud data centers suffer from physical propagation delay. Integrating Edge and Fog nodes reduces backhaul transit and server load:</p>
+    <ul>
+      <li><strong>Fog Nodes:</strong> Aggregate, filter, and preprocess raw telemetry and localized API requests before routing consolidated records to central compute pools.</li>
+      <li><strong>Edge Execution:</strong> Run lightweight validation, SSL termination, and static asset delivery close to end devices, reducing origin compute consumption by up to 60-70%.</li>
+    </ul>
+
+    <h2>6. Findings & Recommendations</h2>
+    <ol>
+      <li><strong>Combine Metrics:</strong> Scaling decisions should never rely on CPU metrics alone; evaluate concurrent request counts and response latency together.</li>
+      <li><strong>Implement Cooldowns:</strong> Configure minimum 300-second scale-in cooldown periods to prevent rapid instance turnover.</li>
+      <li><strong>Multi-AZ Redundancy:</strong> Distribute load-balanced instances evenly across multiple Availability Zones to ensure zero downtime during physical node failover.</li>
+    </ol>
+  </div>
+</body>
+</html>
